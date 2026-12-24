@@ -66,7 +66,7 @@ where it acts:
 
 | Stage | Without the technique | With it | Technique |
 |---|---|---|---|
-| Speech to text, after the audio ends | 466 ms (Whisper tiny; base: 865 ms) | 22 ms | streaming Vosk, decoded while you speak |
+| Speech to text, after the audio ends | 466 ms (Whisper tiny; base: 865 ms) | 22 ms (Vosk) / ~250 ms (Moonshine, now default) | runs 1-3 used streaming Vosk; real-voice accuracy moved the default to Moonshine (see below) |
 | Capture + encode at request time | 69 ms | 0 ms | observer keeps a pre-encoded newest frame |
 | API round trip | 618 ms | 302 ms | warm, reused connection |
 | Finding a visible target | a model call (1.1–2.4 s) | 0.02 ms lookup + 93 ms background OCR pass | Windows OCR index |
@@ -99,6 +99,44 @@ samples):
 - **The sequential loop is also less reliable.** Two typing tasks failed with voice because the
   model first clicked the text box, and one took 98 s on a free-tier stall. The concurrent
   pipeline never sends those tasks to the model.
+
+## Speech recognition on a real voice
+
+The benchmark runs above used a synthetic Windows voice, which every recognizer hears easily. A real
+voice is harder, so the recognizer was chosen on 12 commands recorded by a real user on this laptop's
+microphone (`scripts/stt_bakeoff.py record`, then `compare`). "Exact" means every word was right.
+
+| Recognizer | Exact (of 12) | Word errors | Time to read a command |
+|---|---|---|---|
+| Vosk small (the earlier default) | 9 | 23.8% | 55 ms (streams while you talk) |
+| Whisper tiny.en | 9 | 5.1% | 603 ms |
+| Whisper tiny.en + on-screen words as a prompt | 11 | 1.4% | 617 ms |
+| Whisper base.en + on-screen words | 11 | 1.4% | 1,257 ms |
+| Whisper small.en + on-screen words | 11 | 1.4% | 3,703 ms |
+| Moonshine tiny | 7 | 23.5% | 127 ms |
+| Moonshine base (on-device fallback) | 11 | 2.1% | 186 ms |
+| **Groq Whisper large-v3-turbo + on-screen words (default with a key)** | **12** | **0%** | **319 ms (cloud, free tier)** |
+
+Whisper always processes a fixed 30 s window, so even a 2 s command costs 0.6 s or more on this CPU.
+Moonshine's cost grows with the length of the audio, so it matches Whisper's accuracy at a third of
+the time. Vosk now only draws the live preview while you speak, on its own thread.
+
+With a free Groq key, the words that run come from Whisper large-v3-turbo on Groq, primed with the
+command words and the words on screen: 12 of 12 exact on the same clips (it hears "Submit" and
+"Cancel" where every on-device model wrote "summit" and "Cancer"). It costs about 0.26 s more than
+Moonshine after you stop talking (final words at ~0.82 s), but the early guess, made on-device at a
+0.21 s pause, still starts the agent at ~0.35 s and matched Groq's words 9 times out of 12. The free
+tier allows about 10 requests a minute; past that, or when Groq is slow or offline, the command is
+read on-device instead, without the user noticing.
+
+Two findings from running it inside the live listener:
+- Moonshine needs about 0.36 s of silence after the last word: cut at 150 ms it got 9/12, at 360 ms 11/12.
+  The end-of-speech pause is therefore 360 ms (commit at 420 ms) when Moonshine is in use.
+- Vosk costs 15 ms per 30 ms of audio on this CPU. Sharing the listening thread, it delayed every
+  command by about 0.35 s; on its own thread the end-of-speech to words time fell from ~1.0 s to 0.64 s.
+
+What it still mishears ("Cancer" for Cancel, "summit" for Submit) is repaired by snapping to text that
+is visible on screen, and common command-word slips ("try to click" for "right click") are fixed by rule.
 
 ## Failures and limits
 

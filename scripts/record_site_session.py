@@ -30,7 +30,7 @@ def colours(reply):           # "ok Apple:red,Banana:blue,..." -> {"red": "Apple
 
 def main():
     board = Board()
-    agent = subprocess.Popen([sys.executable, "-m", "agent", "--no-mic", "--no-browser", "--record", OUT], cwd=ROOT)
+    agent = subprocess.Popen([sys.executable, "-m", "agent", "--no-mic", "--no-browser", "--no-orb", "--any-app", "--record", OUT], cwd=ROOT)
     for _ in range(60):
         try:
             urllib.request.urlopen(API + "/api/status", timeout=1)

@@ -3,6 +3,15 @@ import os
 from dataclasses import dataclass
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# speech models download next to Oko (models/hf), never into the user's profile on C:
+if not os.environ.get("GROQ_API_KEY") and os.environ.get("GROK_API_KEY", "").startswith("gsk_"):
+    os.environ["GROQ_API_KEY"] = os.environ["GROK_API_KEY"]      # a common misspelling of the variable
+os.environ.setdefault("HF_HOME", os.path.join(_ROOT, "models", "hf"))
+# Once the speech model is on disk, never ask huggingface.co about it again: that online check can hang
+# for over a minute and makes Oko slow to start. The first run (no model yet) still downloads it.
+if os.path.isdir(os.path.join(os.environ["HF_HOME"], "hub", "models--UsefulSensors--moonshine")):
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 
 def _env(name, default, cast=str):
@@ -25,7 +34,7 @@ class Config:
     media_resolution: str = _env("AGENT_MEDIA_RES", "low")  # gemini image detail: low|medium|high      # gemini counts thinking tokens here too
 
     fallback_model: str = _env("AGENT_FALLBACK_MODEL", "")   # used when a request fails (overloaded, rate limit)
-    hedge_ms: int = _env("AGENT_HEDGE_MS", 1200, int)        # send a backup request if nothing arrived by then
+    hedge_ms: int = _env("AGENT_HEDGE_MS", 900, int)        # send a backup request if nothing arrived by then
     max_attempts: int = _env("AGENT_MAX_ATTEMPTS", 3, int)
 
     def __post_init__(self):
@@ -43,11 +52,20 @@ class Config:
     # Voice
     sample_rate: int = 16000
     vad_aggressiveness: int = _env("AGENT_VAD", 2, int)
-    tentative_silence_ms: int = _env("AGENT_TENTATIVE_MS", 150, int)  # start speculative inference
-    final_silence_ms: int = _env("AGENT_FINAL_MS", 400, int)          # commit the utterance
-    stt: str = _env("AGENT_STT", "vosk")                  # vosk (streaming, fast) | whisper
+    # Pauses that end an utterance. Moonshine needs ~0.36 s of trailing silence to read the last word
+    # reliably (bench/voice_samples: 9/12 exact at 150 ms, 11/12 at 360+ ms); Vosk can go earlier.
+    tentative_silence_ms: int = _env("AGENT_TENTATIVE_MS", 360 if os.environ.get("AGENT_STT", "groq" if os.environ.get("GROQ_API_KEY") else "hybrid") in ("hybrid", "moonshine", "groq") else 150, int)
+    final_silence_ms: int = _env("AGENT_FINAL_MS", 420 if os.environ.get("AGENT_STT", "groq" if os.environ.get("GROQ_API_KEY") else "hybrid") in ("hybrid", "moonshine", "groq") else 400, int)
+    # hybrid only: guess at this short pause (Moonshine on the words so far; AGENT_EARLY_SOURCE=vosk for the draft) and start the model early;
+    # the accurate (Moonshine) words at final_silence_ms keep the guess if they agree. 0 = off.
+    groq_model: str = _env("AGENT_GROQ_MODEL", "whisper-large-v3-turbo")
+    groq_timeout_ms: int = _env("AGENT_GROQ_TIMEOUT_MS", 1200, int)
+    early_silence_ms: int = _env("AGENT_EARLY_MS", 210 if os.environ.get("AGENT_STT", "groq" if os.environ.get("GROQ_API_KEY") else "hybrid") in ("hybrid", "groq") else 0, int)
+    stt: str = _env("AGENT_STT", "groq" if os.environ.get("GROQ_API_KEY") else "hybrid")                # hybrid (Vosk preview + Moonshine words) | moonshine | whisper | vosk
+    moonshine_model: str = _env("AGENT_MOONSHINE", "base")
     vosk_model: str = _env("AGENT_VOSK_MODEL", os.path.join(_ROOT, "models", "vosk-model-small-en-us-0.15"))
-    whisper_model: str = _env("AGENT_WHISPER", "tiny.en")
+    whisper_model: str = _env("AGENT_WHISPER", "base.en")
+    cpu_threads: int = _env("AGENT_STT_THREADS", 6, int)
 
     # Execution safety
     stale_patch_px: int = _env("AGENT_STALE_PATCH", 48, int)          # half-size of patch checked before click

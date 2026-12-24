@@ -31,6 +31,8 @@ class Orchestrator:
         if ev.kind == "speech_start":
             BUS.publish("speech_start")
             self.cancel("user is speaking")
+        elif ev.kind == "partial":          # live preview while the user is still talking; nothing runs
+            BUS.publish("transcript", text=ev.text, final=False, partial=True, ms=None)
         elif ev.kind == "tentative":
             BUS.publish("transcript", text=ev.text, final=False, ms=lag)
             if not self.can_speculate():
@@ -41,8 +43,8 @@ class Orchestrator:
             self.task = asyncio.create_task(self._run(ev.text, ev.t_speech_end, commit,
                                                       {"speculative": True, "transcript_ms": lag}))
         elif ev.kind == "final":
-            BUS.publish("transcript", text=ev.text, final=True, ms=lag)
-            if self.spec and self.spec[0] == ev.utt and self.spec[1] == ev.text:
+            BUS.publish("transcript", text=ev.text, final=True, ms=lag, stt=getattr(ev, "stt", None))
+            if self.spec and self.spec[0] == ev.utt and same_words(self.spec[1], ev.text):
                 log(f"heard: {ev.text!r} (speculative plan kept)")
                 self.spec[2].set()
             else:
@@ -58,3 +60,11 @@ class Orchestrator:
             await self.runner(text, t0, commit, meta)
         except asyncio.CancelledError:
             pass
+
+
+def same_words(a: str, b: str) -> bool:
+    """The early guess and the accurate transcript mean the same command (case, punctuation and
+    spacing ignored: "Close you tube." == "close YouTube")."""
+    import re
+    norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    return norm(a) == norm(b)

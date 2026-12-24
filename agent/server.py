@@ -23,6 +23,18 @@ class CommandIn(BaseModel):
     text: str
 
 
+class ListenIn(BaseModel):
+    action: str = "start"
+
+
+class DryRunIn(BaseModel):
+    on: bool
+
+
+class OrbIn(BaseModel):
+    on: bool
+
+
 def pct(xs, p):
     xs = sorted(xs)
     return xs[min(len(xs) - 1, round(p / 100 * (len(xs) - 1)))] if xs else None
@@ -74,6 +86,38 @@ def create_app(state) -> FastAPI:
     async def resume():
         state.resume()
         return state.status()
+
+    @api.post("/api/dryrun")
+    async def dryrun(body: DryRunIn):
+        state.set_dry_run(body.on)
+        return state.status()
+
+    @api.post("/api/orb")
+    async def orb(body: OrbIn):
+        state.set_orb(body.on)
+        return state.status()
+
+    @api.post("/api/open_dashboard")
+    async def open_dash():
+        from .launch import open_dashboard
+        open_dashboard(f"http://127.0.0.1:{state.port}")
+        return {"ok": True}
+
+    @api.post("/api/quit")
+    async def quit_oko():
+        """From the orb's menu: stop everything (the console window closes too)."""
+        async def bye():
+            await asyncio.sleep(0.3)
+            try:
+                await state.stop()
+            finally:
+                os._exit(0)
+        asyncio.create_task(bye())
+        return {"ok": True}
+
+    @api.post("/api/listen")
+    async def listen(body: ListenIn):
+        return {"ok": state.listen(body.action)}
 
     @api.get("/api/commands")
     async def commands(limit: int = 50):

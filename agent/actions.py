@@ -71,10 +71,25 @@ class Executor:
         self.kb = KB()
         self.dry_run = dry_run
         self.enabled = True   # the kill switch turns this off
+        self.scroll_point = None   # callable -> (x, y): scroll over the target app, not the dashboard
+        self.instruction = ""      # the instruction being carried out (for the close guard)
+        self.blocked = None        # set when the last action was refused by the close guard
+
+    @property
+    def live(self):
+        return not self.dry_run and self.enabled
 
     def run(self, a: Action):
+        self.blocked = None
         if self.dry_run or not self.enabled:
             return
+        guard = close_guard(a, self.instruction)
+        if guard:
+            self.blocked = guard
+            if guard == "tab":                     # "close YouTube" in a browser: close that tab, not the window
+                a = Action("KEY", "ctrl+w")
+            else:
+                return
         if a.op in ("CLICK", "DCLICK", "RCLICK"):
             self.mouse.position = (a.x, a.y)
             btn = Button.right if a.op == "RCLICK" else Button.left
@@ -92,9 +107,54 @@ class Executor:
                 n = int(a.args.split()[0])
             except (ValueError, IndexError):
                 n = 3
+            pt = self.scroll_point() if self.scroll_point else None
+            if pt:
+                self.mouse.position = pt
             self.mouse.scroll(0, -n)
         elif a.op == "WAIT":
             try:
                 time.sleep(min(int(a.args.split()[0]), 3000) / 1000)
             except (ValueError, IndexError):
                 pass
+
+
+# ---- the close guard ---------------------------------------------------------
+# "close YouTube" must close the YouTube tab, never the whole browser. A click on a window's own
+# close button (or alt+f4) is only allowed when the user names the window or app itself.
+_WHOLE_WINDOW = re.compile(r"\b(window|app|application|program|browser|chrome|edge|firefox|brave|opera|notepad|"
+                           r"explorer|word|excel|vs ?code|everything|exit|quit)\b", re.I)
+_BROWSERS = {"Chrome_WidgetWin_1", "MozillaWindowClass"}
+
+
+def _window_at(x=None, y=None):
+    import ctypes
+    from ctypes import wintypes
+    u = ctypes.windll.user32
+    if x is None:
+        h = u.GetForegroundWindow()
+    else:
+        h = u.GetAncestor(u.WindowFromPoint(wintypes.POINT(int(x), int(y))), 2)   # GA_ROOT
+    r = wintypes.RECT()
+    u.GetWindowRect(h, ctypes.byref(r))
+    buf = ctypes.create_unicode_buffer(256)
+    u.GetClassNameW(h, buf, 256)
+    dpi = u.GetDpiForWindow(h) if hasattr(u, "GetDpiForWindow") else 96
+    return r, buf.value, (dpi or 96) / 96
+
+
+def close_guard(a: Action, instruction: str):
+    """None if the action is fine; "tab" to close the browser tab instead; "blocked" to refuse it."""
+    try:
+        if a.op in ("CLICK", "DCLICK"):
+            r, cls, k = _window_at(a.x, a.y)
+            if not (r.right - a.x <= 56 * k and a.y - r.top <= 50 * k and a.x < r.right):
+                return None                       # not the window's close button
+        elif a.op == "KEY" and a.args.replace(" ", "").lower() in ("alt+f4", "f4+alt"):
+            r, cls, k = _window_at()
+        else:
+            return None
+    except Exception:
+        return None
+    if _WHOLE_WINDOW.search(instruction or ""):
+        return None
+    return "tab" if cls in _BROWSERS and re.match(r"\s*(close|shut|exit)\b", instruction or "", re.I) else "blocked"

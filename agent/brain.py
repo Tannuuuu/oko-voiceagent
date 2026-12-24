@@ -12,7 +12,7 @@ import time
 from .actions import parse_line
 from .config import CFG, FLAGS
 
-SYSTEM = """You control a Windows computer for a user who speaks instructions.
+SYSTEM = """You control Google Chrome on a Windows computer for a user who speaks instructions.
 You see the current screen as an image. Reply ONLY with action lines, one per line, no prose, no code fences:
 
 CLICK {target}      left click
@@ -30,7 +30,9 @@ Rules:
 - Put the most important action first. Be brief: usually 1-3 lines.
 - If the result of an action must be seen before deciding more (a menu opens, a page loads), end with NEXT.
 - End with DONE once the instruction is satisfied. If it is already satisfied, reply DONE.
-- If the user corrected themselves mid-sentence ("click X, no, Y"), follow the final intent."""
+- If the user corrected themselves mid-sentence ("click X, no, Y"), follow the final intent.
+- "Close <site or page>" in a browser means close THAT TAB: KEY ctrl+w if it is the active tab, otherwise click the small x on that tab.
+  Never click a window's own close button (top-right corner) or press alt+f4 unless the user asks to close the window, app or browser itself."""
 
 COORDS = {
     # Claude is accurate with absolute pixels of the image it sees.

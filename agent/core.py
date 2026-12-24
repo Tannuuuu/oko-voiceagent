@@ -44,6 +44,7 @@ class ConcurrentAgent:
         Actions wait on `commit`, so a speculative run can think ahead but never act early."""
         stats = new_stats(instruction, "concurrent", t0)
         commit = commit or _set_event()
+        self.ex.instruction = instruction
 
         fast = fastpath.match(instruction) if FLAGS["fastpath"] else None
         if fast:
@@ -146,7 +147,20 @@ class ConcurrentAgent:
             await asyncio.sleep(min(_int(a.args, 300), 3000) / 1000)
         else:
             self.ex.run(a)
+            if self.ex.blocked:
+                note_guard(a, self.ex.blocked)
+                if self.ex.blocked == "tab":
+                    a = Action("KEY", "ctrl+w")
+                else:
+                    return
         record_action(stats, a)
+
+
+def note_guard(a, how):
+    msg = ("closed the tab instead of the whole window" if how == "tab"
+           else "refused: that would close the whole window (say 'close the window' if you mean it)")
+    log(f"  !! guard: {a} {msg}")
+    BUS.publish("guard", action=str(a), how=how, message=msg)
 
 
 class BaselineAgent:
@@ -159,6 +173,7 @@ class BaselineAgent:
 
     def run(self, instruction: str, t0: float) -> dict:
         stats = new_stats(instruction, "baseline", t0)
+        self.ex.instruction = instruction
         BUS.publish("plan_started", instruction=instruction, mode="baseline", fastpath=False)
         provider = self.provider
         history: list[str] = []
@@ -192,6 +207,12 @@ class BaselineAgent:
                     time.sleep(min(_int(a.args, 300), 3000) / 1000)
                 else:
                     self.ex.run(a)
+                    if self.ex.blocked:
+                        note_guard(a, self.ex.blocked)
+                        if self.ex.blocked == "tab":
+                            a = Action("KEY", "ctrl+w")
+                        else:
+                            continue
                 record_action(stats, a)
                 history.append(str(a))
             if done:
@@ -211,12 +232,16 @@ def ms_since(stats, t=None):
     return round(((t or time.perf_counter()) - stats["t0"]) * 1000)
 
 
+EXECUTOR = None   # set by the app, so the dashboard can tell "performed" from "preview only"
+
+
 def record_action(stats, a: Action, stale=False):
     now = time.perf_counter()
     args = a.args
     if a.x is not None and "(local)" not in args:
         args = f"({a.x}, {a.y})"          # show where on the screen, not the model's raw numbers
-    row = {"op": a.op, "args": args, "x": a.x, "y": a.y, "at_ms": ms_since(stats, now), "stale": stale}
+    row = {"op": a.op, "args": args, "x": a.x, "y": a.y, "at_ms": ms_since(stats, now), "stale": stale,
+           "performed": bool(EXECUTOR and EXECUTOR.live and not stale)}
     stats["action_rows"].append(row)
     if not stale:
         stats.setdefault("t_first_action", now)

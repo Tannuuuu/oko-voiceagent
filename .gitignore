@@ -10,3 +10,5 @@ demo_*.mp4
 bench/results/*.json
 
 dist/
+# the user's own voice recordings: private, never published
+bench/voice_samples/

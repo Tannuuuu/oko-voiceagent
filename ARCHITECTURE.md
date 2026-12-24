@@ -19,7 +19,7 @@ model. And many commands ("click Submit", "scroll down") don't need a model at a
 One Python process: an asyncio event loop plus three worker threads.
 
 ```
- Mic ────► [Listen thread]  VAD + streaming Vosk ──── speech_start / tentative / final ───┐
+ Mic ────► [Listen thread]  VAD + speech-to-text ───── speech_start / tentative / final ───┐
                                                                                            ▼
  Screen ─► [Observe thread] 30 FPS, newest-frame slot, encode on change ──┐         [Orchestrator]
                     │                                                     │       speculate · commit · cancel
@@ -37,7 +37,7 @@ One Python process: an asyncio event loop plus three worker threads.
 |---|---|---|---|
 | **Observe** | thread | Captures at 30 FPS into a **one-frame slot**: the newest frame wins and nothing queues. Change detection on a 64x36 thumbnail; the 1024-px JPEG for the model is encoded only when the screen changes, so it is ready before a command arrives. | `agent/screen.py` |
 | **Read** | thread | When the screen settles after a change, Windows' built-in OCR reads it (~93 ms at 1920x1080) into an index of word n-grams and their boxes. | `agent/ocr.py` |
-| **Listen** | thread | WebRTC VAD on 30 ms frames plus **streaming Vosk** that decodes while you talk. Emits `speech_start`, `tentative` (150 ms of silence) and `final` (400 ms). | `agent/voice.py` |
+| **Listen** | thread | WebRTC VAD on 30 ms frames. Push-to-talk turns (orb, `Ctrl`+`Space`). Vosk draws a live preview on its own thread; at a 210 ms pause on-device Moonshine makes an early guess (`tentative`); at 420 ms Groq Whisper large-v3-turbo, primed with the words on screen, gives the words that run (`final`), with Moonshine as the fallback. | `agent/voice.py` |
 | **Think** | asyncio | Routes the instruction down the cheapest path that can answer it (above). The model path streams over a **warm** connection, with hedged requests and a fallback model. | `agent/core.py`, `agent/brain.py` |
 | **Act** | asyncio | Runs actions as they arrive. Before each click it checks that the screen under the target hasn't changed. | `agent/core.py`, `agent/actions.py` |
 
@@ -58,10 +58,11 @@ button jumps 250 ms after the command, while the model is still generating.
 
 ### 3. The user changes the instruction mid-sentence
 Two silence thresholds (`agent/orchestrator.py`):
-- **tentative** (150 ms): the transcript is already decoded, so planning starts right away.
-  Its actions are held behind a commit gate.
-- **final** (400 ms): if the words are the same, the gate opens and the held actions run. The
-  plan was made while the pause was being confirmed.
+- **tentative** (210 ms): the on-device model reads the words so far, so planning starts right
+  away. Its actions are held behind a commit gate.
+- **final** (420 ms): the accurate words (Groq Whisper, or Moonshine as fallback). If they mean
+  the same command (case, punctuation and spacing ignored), the gate opens and the held actions
+  run; otherwise the guess is cancelled and the agent re-plans on the final words.
 - **new speech** before the final event: the speculative plan is cancelled and the agent
   waits for the new end of the sentence.
 
@@ -92,7 +93,7 @@ OCR index can answer it. An idle agent spends zero tokens.
   618 ms per round trip on a new connection.
 - **Streaming lines:** the reply is a plain action language, one action per line, so each
   action runs as soon as its line is complete instead of when the reply ends.
-- **Hedged requests:** if no token has arrived after 1.2 s, an identical backup request goes
+- **Hedged requests:** if no token has arrived after 0.9 s, an identical backup request goes
   out and the first to answer wins. An error retries on the fallback model
   (`gemini-3.5-flash-lite`), up to 3 attempts. This cuts the free tier's tail (10–18 s outliers).
 - **Box grounding:** the model returns the target's bounding box (`CLICK ymin xmin ymax xmax`,
@@ -182,12 +183,15 @@ BENCHMARKS.md tables straight from `bench_trials`.
 agent/config.py        settings (env overridable) and technique flags for ablations
 agent/screen.py        observe loop, change detection, stale-patch check
 agent/ocr.py           background OCR index and local click resolution
-agent/voice.py         VAD, streaming Vosk (Whisper optional), tentative/final events
+agent/voice.py         VAD, push-to-talk turns, Vosk preview, Moonshine early guess, Groq Whisper words
+agent/focus.py         finds Google Chrome and brings it to the front before acting
+agent/orb.py           the floating orb (its own process; never takes focus)
+agent/launch.py        opens the dashboard as an app window
 agent/orchestrator.py  speculate, commit, cancel
 agent/brain.py         Gemini / Claude providers, prompt, hedged streaming, line parser
-agent/fastpath.py      no-model shortcuts
+agent/fastpath.py      no-model shortcuts (keys, sites, search, tabs, YouTube keys, closing the active tab)
 agent/core.py          ConcurrentAgent, BaselineAgent, timing
-agent/actions.py       action language and executor
+agent/actions.py       action language, executor, close guard (never closes the whole window by mistake)
 agent/events.py        in-process event bus
 agent/db.py            SQLite writer
 agent/safety.py        kill switch

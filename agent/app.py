@@ -1,5 +1,6 @@
 """Wires the loops together and holds the live state the dashboard shows."""
 import asyncio
+import os
 import base64
 import io
 import time
@@ -21,12 +22,20 @@ from .screen import ScreenObserver
 PRICES = {"gemini": (0.0, 0.0), "anthropic": (0.10, 0.50)}
 
 
+class ChromeNotOpen(Exception):
+    pass
+
+
 class App:
     def __init__(self, dry_run=False, mic=True):
         self.dry_run, self.mic = dry_run, mic
         self.mode = "concurrent"
         self.paused = False
         self.busy = False
+        self.listener = None
+        self.focus = None
+        self.orb_proc = None
+        self.port = 8765
         self.totals = {"commands": 0, "input_tokens": 0, "output_tokens": 0}
         self.latencies: list[int] = []     # first-action ms of this session's successful commands
         self.grounding_counts = {"local": 0, "keys": 0, "model": 0}
@@ -37,6 +46,17 @@ class App:
         self.obs = ScreenObserver().start()
         self.brain = await Brain().start()
         self.ex = Executor(dry_run=self.dry_run)
+        from . import core as _core
+        _core.EXECUTOR = self.ex
+        try:
+            from .focus import FocusTracker
+            self.focus = FocusTracker(chrome_only=not os.environ.get("AGENT_ANY_APP")).start()
+            self.ex.scroll_point = self.focus.rect_center
+            from . import fastpath as _fp
+            _fp.TARGET = self.focus.target_info
+        except Exception as e:       # not Windows: commands act on whatever is in front
+            log(f"focus tracking unavailable ({e})")
+            self.focus = None
         try:
             self.ocr = OcrIndex(self.obs).start()
         except Exception as e:      # no OCR language installed: everything still works via the model
@@ -48,18 +68,42 @@ class App:
         self.db.start_session(CFG.model, self.mode, CFG.stt)
         self.orch = Orchestrator(self.run_instruction,
                                  can_speculate=lambda: self.mode == "concurrent" and FLAGS["speculate"])
-        KillSwitch(lambda why: loop.call_soon_threadsafe(self.pause, why)).start()
+        KillSwitch(lambda why: loop.call_soon_threadsafe(self.pause, why),
+                   on_talk=lambda: loop.call_soon_threadsafe(self.listen, "start")).start()
         self._frames = asyncio.create_task(self._frame_feed())
         if self.mic:
             from .voice import VoiceListener
             self.listener = VoiceListener(lambda ev: loop.call_soon_threadsafe(self._on_voice, ev),
-                                          on_level=lambda lv, sp: BUS.publish("level", v=lv, speech=sp))
+                                          on_level=lambda lv, sp: BUS.publish("level", v=lv, speech=sp),
+                                          on_listen=lambda kind, why: BUS.publish("listen_" + kind, why=why))
+            self.listener.hints_fn = self.screen_words
             await asyncio.to_thread(self.listener.load_model)
             self.listener.start_mic()
         log(f"ready: model {CFG.model}, mode {self.mode}, mic {'on' if self.mic else 'off'}")
         return self
 
+    # ---- the floating orb ----------------------------------------------------
+    def orb_running(self):
+        return bool(self.orb_proc and self.orb_proc.poll() is None)
+
+    def set_orb(self, on):
+        import subprocess
+        import sys
+        if on and not self.orb_running():
+            flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            self.orb_proc = subprocess.Popen([sys.executable, "-m", "agent.orb", "--url", f"http://127.0.0.1:{self.port}"],
+                                             cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), creationflags=flags)
+            log("orb shown")
+        elif not on and self.orb_running():
+            self.orb_proc.terminate()
+            log("orb hidden")
+        if not on:
+            self.orb_proc = self.orb_proc if self.orb_running() else None
+        BUS.publish("status", **self.status())
+
     async def stop(self):
+        if self.orb_running():
+            self.orb_proc.terminate()
         self._frames.cancel()
         if self.ocr:
             self.ocr.stop()
@@ -70,6 +114,28 @@ class App:
     def _on_voice(self, ev):
         if not self.paused:
             self.orch.handle(ev)
+
+    def screen_words(self):
+        """Single words visible on screen right now (from the OCR index), to bias speech recognition."""
+        snap = self.ocr.snap if self.ocr else None
+        if not snap:
+            return []
+        return [t for t, _ in snap.items if " " not in t and len(t) > 2 and not t.isdigit()][:200]
+
+    def listen(self, action="start"):
+        """Start (or stop) one voice turn: from the orb, Space, or Ctrl+Space anywhere."""
+        if not self.listener:
+            return False
+        if action == "stop":
+            self.listener.disarm("cancelled")
+        elif not self.paused:
+            self.listener.arm()
+        return True
+
+    def set_dry_run(self, on):
+        self.dry_run = self.ex.dry_run = bool(on)
+        log("SAFE MODE: actions are previewed only" if on else "LIVE: actions are performed")
+        BUS.publish("status", **self.status())
 
     def set_mode(self, mode):
         if mode in ("concurrent", "baseline"):
@@ -103,6 +169,10 @@ class App:
             return
         self.busy = True
         try:
+            if self.focus and not await asyncio.to_thread(self.focus.ensure_target):
+                raise ChromeNotOpen("Open Google Chrome first: Oko works in Chrome")
+            if self.focus and (self.ex.live or self.focus.chrome_only) and await asyncio.to_thread(self.focus.restore):
+                BUS.publish("focus", target=self.focus.label())
             if self.mode == "concurrent":
                 r = await self.concurrent.run(text, t0, commit)
             else:
@@ -114,7 +184,8 @@ class App:
             raise
         except Exception as e:
             log(f"error: {type(e).__name__}: {e}")
-            r = {"instruction": text, "mode": self.mode, "status": "error", "error": f"{type(e).__name__}: {e}",
+            msg = str(e) if isinstance(e, ChromeNotOpen) else f"{type(e).__name__}: {e}"
+            r = {"instruction": text, "mode": self.mode, "status": "error", "error": msg,
                  "steps": 0, "action_rows": []}
             BUS.publish("error", message=r["error"])
         finally:
@@ -143,7 +214,7 @@ class App:
         lat = sorted(self.latencies)
         p50 = lat[len(lat) // 2] if lat else None
         return {"p50_ms": p50, "grounding": self.grounding_counts, "provider": CFG.provider, "model": CFG.model, "mode": self.mode, "paused": self.paused, "mic": self.mic,
-                "dry_run": self.dry_run, "busy": self.busy, "commands": self.totals["commands"],
+                "dry_run": self.dry_run, "orb": self.orb_running(), "target": self.focus.label() if getattr(self, "focus", None) else "", "busy": self.busy, "commands": self.totals["commands"],
                 "input_tokens": self.totals["input_tokens"], "output_tokens": self.totals["output_tokens"],
                 "cost_usd": round(cost, 5), "flags": FLAGS}
 

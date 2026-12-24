@@ -1,7 +1,7 @@
 """Screenshots the live dashboard while a few commands run (for the README and a visual check).
 
-Needs the agent running in another terminal:  python -m agent --dry-run --no-mic --no-browser
-and the demo board open:                         python bench/target_app.py --windowed
+Needs the demo board full screen:   python bench/target_app.py
+and the agent acting on it:        python -m agent --any-app --no-mic --no-browser --no-orb
 """
 import asyncio
 import os
@@ -30,15 +30,10 @@ async def main(out_dir):
             await page.goto(URL)
             await page.wait_for_timeout(1500)
             if name == "dashboard.png":
-                await page.fill("#cmdText", "scroll down")
-                await page.press("#cmdText", "Enter")
-                await page.wait_for_timeout(800)
-                await page.fill("#cmdText", "click the green button")
-                await page.press("#cmdText", "Enter")
-                await page.wait_for_timeout(6000)
-                await page.fill("#cmdText", f"click the {LABEL} button")
-                await page.press("#cmdText", "Enter")
-                await page.wait_for_timeout(1500)
+                for cmd, wait in [("scroll down", 900), (f"click the {LABEL} button", 1500), ("click the green button", 6000)]:
+                    await page.fill("#cmdText", cmd)
+                    await page.press("#cmdText", "Enter")
+                    await page.wait_for_timeout(wait)
             await page.screenshot(path=os.path.join(out_dir, name))
             print("saved", name)
         await b.close()

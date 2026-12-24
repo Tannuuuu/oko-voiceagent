@@ -123,7 +123,10 @@ class OcrIndex:
                 return None
         snap = self.snap
         scored = sorted(((fuzz.ratio(target, text), text, box) for text, box in snap.items), reverse=True)
-        if not scored or scored[0][0] < 85:
+        # a clear match wins at 85; a near-miss (a misheard name) is accepted only if nothing else is close
+        if not scored or scored[0][0] < 75:
+            return None
+        if scored[0][0] < 85 and len(scored) > 1 and scored[1][0] > scored[0][0] - 15 and scored[1][1] != scored[0][1]:
             return None
         best, text, box = scored[0]
         # ambiguous: another place on screen matches about as well (e.g. two "Save" buttons)

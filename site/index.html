@@ -3,128 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0c0f">
+<meta name="theme-color" content="#e8ebfb">
 <meta name="description" content="Oko: say it, it's done. A voice-driven computer-use agent that sees, listens and acts at the same time.">
 <title>Oko · say it, it's done</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<a class="skip" href="#cmdText">Skip to command bar</a>
+<a class="skip" href="#cmdText">Skip to command box</a>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <div id="replay-bar" class="replay-bar" hidden>
   <span class="rec"><span class="rec-dot"></span>Recorded session</span>
   <span class="muted">Oko runs on your own computer. This page replays a real session, with the real timings.</span>
   <span class="replay-links">
-    <button id="replay-again" class="btn ghost small-btn" type="button">Replay</button>
-    <a class="btn ghost small-btn" href="#" target="_blank" rel="noopener">Watch the video</a>
-    <a class="btn ghost small-btn" href="#/blob/main/BENCHMARKS.md" target="_blank" rel="noopener">Benchmarks</a>
-    <a class="btn primary small-btn" href="#">Download for Windows</a>
+    <button id="replay-again" class="chip" type="button">Replay</button>
+    <a class="chip" href="#" target="_blank" rel="noopener">Watch the video</a>
+    <a class="chip" href="#/blob/main/BENCHMARKS.md" target="_blank" rel="noopener">Benchmarks</a>
+    <a class="chip primary" href="#">Download for Windows</a>
   </span>
 </div>
 
 <header class="top">
-  <div class="brand">
+  <div class="eyebrow">
     <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path class="lid" d="M3 16c3.6-6 8-9 13-9s9.4 3 13 9c-3.6 6-8 9-13 9S6.6 22 3 16z"/><circle class="pupil" cx="16" cy="16" r="4.2"/></svg>
-    <span class="name">Oko</span>
-    <span id="model" class="chip mono"></span>
+    <span>OKO / VOICE COMPUTER-USE</span>
+    <span id="model" class="tag mono"></span>
   </div>
+  <nav class="topnav" aria-label="Sections">
+    <button id="gs-tab" class="navtab" type="button" aria-expanded="false" aria-controls="gs">Get started with Oko</button>
+  </nav>
   <div class="controls">
-    <div class="seg" role="radiogroup" aria-label="Pipeline">
+    <div class="seg mode-seg" role="radiogroup" aria-label="Pipeline">
       <button role="radio" data-mode="concurrent" aria-checked="true">Concurrent</button>
       <button role="radio" data-mode="baseline" aria-checked="false">Baseline</button>
     </div>
-    <button id="pause" class="btn ghost" aria-pressed="false"><span class="dot"></span><span class="lbl">Pause</span></button>
+    <div class="seg live-seg" role="radiogroup" aria-label="Actions">
+      <button role="radio" data-live="1" aria-checked="true">Live</button>
+      <button role="radio" data-live="0" aria-checked="false">Safe</button>
+    </div>
+    <button id="pause" class="chip" aria-pressed="false"><span class="dot"></span><span class="lbl">Pause</span></button>
   </div>
 </header>
 
-<main class="grid">
-  <!-- live: what it hears and how fast it acted -->
-  <section class="card live" aria-label="Live">
-    <div class="live-head">
-      <div id="orb" class="orb" aria-hidden="true"><span></span></div>
-      <div>
-        <div id="state" class="state">Ready</div>
-        <div id="hint" class="muted small">Say “click the Submit button”, or press <kbd>/</kbd> to type</div>
+<section id="gs" class="gs glass" hidden aria-labelledby="gs-title">
+  <div class="gs-main">
+    <div class="gs-orb" aria-hidden="true"><i></i></div>
+    <div>
+      <h2 id="gs-title">Talk to Oko while you browse</h2>
+      <p>Oko works in Google Chrome. The orb floats on top of your screen, so you never need to come back here to give a command.</p>
+    </div>
+    <button id="orb-toggle" class="chip primary gs-btn" type="button">Show the Oko orb on my screen</button>
+  </div>
+  <ol class="gs-steps">
+    <li><b>1</b><span><strong>Open Google Chrome.</strong> Oko always acts in your Chrome window, even if another app is in front.</span></li>
+    <li><b>2</b><span><strong>Tap the orb</strong> or press <kbd>Ctrl</kbd>+<kbd>Space</kbd>, then say a command.</span></li>
+    <li><b>3</b><span><strong>Watch it act</strong> in Chrome. The orb shows what it heard and how long it took.</span></li>
+  </ol>
+  <p class="gs-foot">Drag the orb anywhere. Right-click it for Live / Safe, Pause, the dashboard, or Quit. Esc twice stops everything.</p>
+</section>
+
+<div id="safe-bar" class="safe-bar" hidden>
+  <span><b>Safe mode.</b> Oko shows what it would do but does not touch your mouse or keyboard.</span>
+  <button id="go-live" class="chip primary" type="button">Go live</button>
+</div>
+
+<main>
+  <section class="hero">
+    <div class="intro">
+      <h1>Say it.<br>It's done.</h1>
+      <p>Speak a command. Oko listens, finds it on your screen and acts, usually in under half a second.</p>
+    </div>
+
+    <div class="metric glass" aria-live="polite">
+      <div class="metric-k" id="metric-k">Voice → first action</div>
+      <div class="metric-v mono" id="metric-v">464 ms median</div>
+      <div class="metric-s" id="metric-s">Benchmark · under the 1 s target</div>
+    </div>
+
+    <div class="orb-wrap">
+      <div class="ring" aria-hidden="true"></div>
+      <canvas id="blob" aria-hidden="true"></canvas>
+      <button id="talk" class="talk" type="button" aria-label="Tap to speak">TAP TO SPEAK</button>
+    </div>
+
+    <div class="panel glass">
+      <div class="state-row">
+        <span id="state" class="state">READY</span>
+        <span class="state-tags"><span id="app-target" class="target-tag" hidden></span><span id="badge" class="badge" hidden></span></span>
       </div>
-      <span id="badge" class="badge" hidden></span>
-    </div>
-    <p id="transcript" class="transcript" aria-live="polite"></p>
+      <h2 id="say" class="say">Listen. See.<br>Act.</h2>
+      <p id="desc" class="desc">Tap the orb, press <kbd>Space</kbd>, or <kbd>Ctrl</kbd>+<kbd>Space</kbd> from any app, then speak. Oko stops listening when you stop talking.</p>
 
-    <ol id="stages" class="stages" aria-label="Pipeline stages">
-      <li data-stage="heard"><span class="tick"></span><span class="sname">Heard</span><span class="ms mono"></span></li>
-      <li data-stage="planned"><span class="tick"></span><span class="sname">Grounded</span><span class="ms mono"></span></li>
-      <li data-stage="token"><span class="tick"></span><span class="sname">First token</span><span class="ms mono"></span></li>
-      <li data-stage="acted"><span class="tick"></span><span class="sname">Acted</span><span class="ms mono"></span></li>
-    </ol>
-  </section>
+      <ol class="steps" id="steps" aria-label="Progress">
+        <li data-step="listen"><i></i><b>LISTEN</b><small></small></li>
+        <li data-step="hear"><i></i><b>HEAR</b><small></small></li>
+        <li data-step="find"><i></i><b>FIND</b><small></small></li>
+        <li data-step="act"><i></i><b>ACT</b><small></small></li>
+        <li data-step="done"><i></i><b>DONE</b><small></small></li>
+      </ol>
 
-  <section class="card latency" aria-label="Latency">
-    <div class="card-title">Voice to action <span class="muted">· from end of speech</span></div>
-    <div class="big-row">
-      <div id="headline" class="headline mono">—</div>
-      <div id="verdict" class="verdict"></div>
-    </div>
-    <div class="track" aria-hidden="true">
-      <div id="waterfall" class="bars"></div>
-      <div class="target"><span>1 s</span></div>
-    </div>
-    <div id="legend" class="legend"></div>
-  </section>
+      <div class="chips">
+        <button type="button" class="chip primary" id="voice-btn">Start voice command</button>
+        <button type="button" class="chip demo">click the File menu</button>
+        <button type="button" class="chip demo">scroll down</button>
+        <button type="button" class="chip demo">type hello</button>
+      </div>
 
-  <section class="card screen" aria-label="Screen">
-    <div class="card-title">Screen <span class="muted">· what the agent sees</span></div>
-    <div class="shot">
-      <img id="screen" alt="Live thumbnail of the screen the agent controls">
-      <div id="clicks" class="clicks" aria-hidden="true"></div>
-      <div id="noshot" class="noshot muted small">Waiting for the first frame…</div>
+      <div class="panel-foot">
+        <span id="timer" class="timer mono">00:00</span>
+        <div class="lat">
+          <div class="lat-top"><span id="lat-num" class="lat-num mono">—</span><span id="verdict" class="verdict"></span></div>
+          <div class="track" aria-hidden="true"><div id="waterfall" class="bars"></div><div id="target" class="target"><span>1 s</span></div></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="card actions" aria-label="Actions">
-    <div class="card-title">Actions</div>
-    <ol id="actions" class="log mono"></ol>
-    <div id="empty-actions" class="muted small empty">Actions appear here as they stream in.</div>
+  <form id="cmd" class="cmdbar glass hero-cmd" autocomplete="off">
+    <label for="cmdText" class="sr">Type a command</label>
+    <span class="slash mono" aria-hidden="true">/</span>
+    <input id="cmdText" placeholder="Or type a command, e.g. click the File menu" spellcheck="false">
+    <button class="chip primary" type="submit">Run ↵</button>
+  </form>
+
+  <section class="details">
+    <div class="card glass screen-card">
+      <div class="card-title">Screen <span>· what Oko sees</span></div>
+      <div class="shot">
+        <img id="shotA" alt="Live view of the screen Oko controls">
+        <img id="shotB" alt="" aria-hidden="true">
+        <div id="clicks" class="clicks" aria-hidden="true"></div>
+        <div id="noshot" class="noshot">Waiting for the first frame…</div>
+      </div>
+    </div>
+
+    <div class="card glass actions-card">
+      <div class="card-title">Actions</div>
+      <ol id="actions" class="log mono"></ol>
+      <div id="empty-actions" class="empty">Actions stream in here as Oko works.</div>
+      <div id="legend" class="legend"></div>
+    </div>
+
+    <div class="card glass stats">
+      <div class="stat"><div class="k">Session median</div><div id="s-p50" class="v mono">—</div></div>
+      <div class="stat"><div class="k">Commands</div><div id="s-n" class="v mono">0</div></div>
+      <div class="stat"><div class="k">Answered on-device</div><div id="s-local" class="v mono">—</div></div>
+      <div class="stat"><div class="k">Spend</div><div id="s-cost" class="v mono">$0</div></div>
+    </div>
+
+    <div class="card glass tabs-card">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-history" aria-selected="true" aria-controls="tab-history">History</button>
+        <button role="tab" id="t-bench" aria-selected="false" aria-controls="tab-bench">Benchmarks</button>
+      </div>
+      <div id="tab-history" role="tabpanel" aria-labelledby="t-history">
+        <table>
+          <thead><tr><th>Command</th><th>Path</th><th class="r">First action</th><th class="r">Total</th></tr></thead>
+          <tbody id="history"></tbody>
+        </table>
+        <div id="empty-history" class="empty">No commands yet.</div>
+      </div>
+      <div id="tab-bench" role="tabpanel" aria-labelledby="t-bench" hidden>
+        <div id="bench" class="empty">No benchmark runs yet.</div>
+      </div>
+    </div>
   </section>
 
-  <section class="card stats" aria-label="Session">
-    <div class="stat"><div class="k">Median</div><div id="s-p50" class="v mono">—</div></div>
-    <div class="stat"><div class="k">Commands</div><div id="s-n" class="v mono">0</div></div>
-    <div class="stat"><div class="k">Answered locally</div><div id="s-local" class="v mono">—</div></div>
-    <div class="stat"><div class="k">Spend</div><div id="s-cost" class="v mono">$0</div></div>
-  </section>
-
-  <section class="card tabs-card" aria-label="History and benchmarks">
-    <div class="tabs" role="tablist">
-      <button role="tab" id="t-history" aria-selected="true" aria-controls="tab-history">History</button>
-      <button role="tab" id="t-bench" aria-selected="false" aria-controls="tab-bench">Benchmarks</button>
-    </div>
-    <div id="tab-history" role="tabpanel" aria-labelledby="t-history" class="tab">
-      <table>
-        <thead><tr><th>Instruction</th><th>Path</th><th class="r">First action</th><th class="r">Total</th></tr></thead>
-        <tbody id="history"></tbody>
-      </table>
-      <div id="empty-history" class="muted small empty">No commands yet.</div>
-    </div>
-    <div id="tab-bench" role="tabpanel" aria-labelledby="t-bench" class="tab" hidden>
-      <div id="bench" class="muted small empty">No benchmark runs yet. Run <code>python -m bench.run_bench</code>.</div>
-    </div>
-  </section>
 </main>
 
-<form id="cmd" class="cmdbar" autocomplete="off">
-  <label for="cmdText" class="sr">Instruction</label>
-  <span class="slash mono" aria-hidden="true">/</span>
-  <input id="cmdText" placeholder="Type an instruction, e.g. click the File menu" spellcheck="false">
-  <div class="chips" aria-label="Examples">
-    <button type="button" class="chip-btn">scroll down</button>
-    <button type="button" class="chip-btn">click the File menu</button>
-    <button type="button" class="chip-btn">open a new tab</button>
-  </div>
-  <button class="btn primary" type="submit">Run <kbd>↵</kbd></button>
-</form>
-
 <div id="toast" class="toast" role="status" hidden></div>
+<script src="./blob.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>

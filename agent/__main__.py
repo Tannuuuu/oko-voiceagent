@@ -8,12 +8,14 @@
 import argparse
 import asyncio
 import ctypes
+import os
 import sys
 import webbrowser
 
 ctypes.windll.shcore.SetProcessDpiAwareness(2)  # screen pixels == mouse pixels on scaled displays
 
 from .app import App
+from .launch import open_dashboard
 
 
 async def record(path, app):
@@ -41,8 +43,12 @@ async def main():
     p.add_argument("--baseline", action="store_true", help="start in the sequential baseline mode")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--no-browser", action="store_true", help="don't open the dashboard automatically")
+    p.add_argument("--no-orb", action="store_true", help="don't show the floating orb")
+    p.add_argument("--any-app", action="store_true", help="act in whatever app is in front (default: Google Chrome only)")
     p.add_argument("--record", metavar="FILE", help="save every dashboard event to FILE (JSON lines) for the replay site")
     args = p.parse_args()
+    if args.any_app:
+        os.environ["AGENT_ANY_APP"] = "1"
     if args.no_mic and args.no_ui:
         p.error("--no-mic and --no-ui together leave no way to give instructions")
 
@@ -59,8 +65,11 @@ async def main():
             print(f"\n  Oko is running.  Dashboard: {url}\n"
                   f"  Keep this window open: closing it stops Oko.\n"
                   f"  Stop actions any time: press Esc twice, or move the mouse to the top-left corner.\n", flush=True)
+            app.port = args.port
             if not args.no_browser:
-                webbrowser.open(url)
+                open_dashboard(url)
+            if not args.no_orb and app.mic:
+                asyncio.get_running_loop().call_later(1.5, app.set_orb, True)   # once the server is up
             await serve(app, args.port)
     finally:
         if recorder:

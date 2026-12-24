@@ -163,7 +163,7 @@ async def run_concurrent(board, tasks, voice, results):
             box["r"] = r
 
         orch = Orchestrator(runner, can_speculate=lambda: FLAGS["speculate"])
-        listener = VoiceListener(lambda ev: loop.call_soon_threadsafe(orch.handle, ev))
+        listener = VoiceListener(lambda ev: loop.call_soon_threadsafe(orch.handle, ev), push_to_talk=False)
         await asyncio.to_thread(listener.load_model)
     for task in tasks:
         prepare(board, task)
@@ -205,7 +205,7 @@ def run_baseline(board, tasks, voice, results):
     listener, finals = None, queue.Queue()
     if voice:
         from agent.voice import VoiceListener
-        listener = VoiceListener(lambda ev: finals.put(ev) if ev.kind == "final" else None)
+        listener = VoiceListener(lambda ev: finals.put(ev) if ev.kind == "final" else None, push_to_talk=False)
         listener.load_model()
     for task in tasks:
         prepare(board, task)

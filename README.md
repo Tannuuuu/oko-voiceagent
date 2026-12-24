@@ -26,14 +26,14 @@ answer by itself never waits for a model.
 
 | Technique | What it removes |
 |---|---|
-| **Streaming speech recognition** (Vosk, on-device) | Transcription after you stop talking: the words are decoded while you speak (22 ms after you stop vs 466–865 ms for Whisper on this CPU). |
-| **Speculative start** | Waiting for a long pause: planning starts at 150 ms of silence, actions are released at 400 ms, and new speech cancels. |
+| **Dictation-grade speech** (Groq Whisper large-v3-turbo, free; on-device Moonshine fallback) | On a real voice, 12 of 12 commands heard exactly with Groq (on-device Moonshine: 11, Vosk: 9). An on-device early guess starts the agent 0.35 s after you stop talking; Groq's words confirm it. No key, offline or rate-limited: Moonshine reads it instead. Set `GROQ_API_KEY` (free at console.groq.com) to turn it on. |
+| **Speculative start** | Waiting for a long pause: an on-device guess starts planning at a 210 ms pause, the accurate words release the actions at 420 ms, and new speech cancels. |
 | **Newest-frame-only perception** | Capture and encoding at request time: a 30 FPS observer keeps one pre-encoded frame, so back pressure can't build up. |
 | **On-device text grounding** (Windows OCR) | The model, for "click <visible text>": the screen is read in the background (~100 ms per change) and the click resolves locally. |
 | **Warm connection + streamed actions** | Connection setup and waiting for the whole reply: each action runs as soon as its line arrives. |
-| **Hedged requests** | Free-tier tail latency: a backup request goes out if the first hasn't answered in 1.2 s; first one wins. |
+| **Hedged requests** | Free-tier tail latency: a backup request goes out if the first hasn't answered in 0.9 s; first one wins. |
 | **Stale-click guard** | Clicking where a button *used* to be: the target patch is compared with the live screen right before the click, and the step re-plans if it moved. |
-| **No-model shortcuts** | "scroll down", "press enter", "type hello" act in milliseconds. |
+| **No-model shortcuts** | "go to YouTube", "search for …", "refresh", "next tab", YouTube's "pause" or "mute", "scroll down", "type hello": a few milliseconds after the words are heard. |
 
 Details: [ARCHITECTURE.md](ARCHITECTURE.md) · Numbers: [BENCHMARKS.md](BENCHMARKS.md)
 
@@ -54,8 +54,15 @@ every action but never moves the mouse.
 
 ## Use it
 
-1. Put the dashboard on one half of the screen and the app you want to control on the other.
-2. Speak normally, then pause for a moment:
+1. Start Oko. A small **floating orb** appears at the bottom right of your screen, on top of every app.
+   It never takes focus. Oko works in **Google Chrome**: every command lands in your Chrome window,
+   even if another app is in front (`--any-app` turns this off, for the test board).
+   Drag it anywhere; right-click it for Live / Safe, Pause, the dashboard or Quit.
+   (Hidden it? Dashboard → **Get started with Oko** → Show the orb.)
+2. Open Chrome, then **tap the orb** or press **`Ctrl`+`Space`**, and speak.
+   The orb turns blue while listening, shows the words it heard, then "✓ … · 18 ms" when it's done.
+   Oko listens for one command and stops by itself when you stop talking, so background noise
+   can't trigger or cancel anything. If it hears nothing for 6 s it says so and goes back to idle.
 
    | Say | What happens | Path |
    |---|---|---|
@@ -64,8 +71,10 @@ every action but never moves the mouse.
    | "click the green button", "click the settings icon" | finds it by looking | AI model, ~1–2 s |
 
 3. Changed your mind? Keep talking ("click red, no wait, blue"). Nothing is clicked until you stop.
-4. No mic, or a noisy room: type the command in the bar at the bottom (press `/`).
-5. Compare: switch **Concurrent / Baseline** at the top and give the same command twice.
+4. No mic, or a noisy room: type the command in the bar under the orb (press `/`), or tap a suggestion.
+5. **Live / Safe** (top right): Live clicks and types for real; Safe only shows what Oko would do.
+   Commands given from the dashboard act on the app you last used, not on the dashboard itself.
+6. Compare: switch **Concurrent / Baseline** at the top and give the same command twice.
 
 **Stop it any time:** press Esc twice, move the mouse into the top-left corner, or press Pause.
 
@@ -106,4 +115,4 @@ bench/    test board and benchmark runner
 scripts/  setup helpers, report generator, demo recorder
 ```
 
-Built with Python 3.13, FastAPI, Vosk, Windows OCR, Gemini (free tier) or Claude.
+Built with Python 3.13, FastAPI, Groq Whisper, Moonshine and Vosk, Windows OCR, Gemini (free tier) or Claude.
