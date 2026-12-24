@@ -1,0 +1,7 @@
+stage                           without       with  note
+speech to text, after audio      466 ms      22 ms  Whisper tiny (base: 865 ms) vs streaming Vosk, n=6
+capture + encode at request       69 ms       0 ms  observer has it ready; n=15
+API round trip                   618 ms     302 ms  new connection vs reused; n=6
+OCR pass (background)                 -      93 ms  full 1920x1080 screen, 12 text items; n=6
+local lookup per command              -    0.02 ms  fuzzy match over the index; n=100
+first action vs full reply        +1 ms       0 ms  3-action reply, acting on line 1; n=5

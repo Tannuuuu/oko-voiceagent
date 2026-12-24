@@ -1,0 +1,41 @@
+[14:38:50] [concurrent] click: 'click the Falcon button'
+[14:38:52] heard: 'click the falcon button'
+[14:38:52]   -> CLICK 'falcon' (local)  (+450 ms)
+[14:38:53]    success=True first_action=450 ms grounding=local
+[14:38:56] [concurrent] click: 'click the Orbit button'
+[14:38:57] heard: 'click the orbit button'
+[14:38:57]   -> CLICK 'orbit' (local)  (+442 ms)
+[14:38:59]    success=True first_action=443 ms grounding=local
+[14:39:01] [concurrent] click: 'click the Willow button'
+[14:39:03] heard: 'click the willow button'
+[14:39:03]   -> CLICK 'willow' (local)  (+434 ms)
+[14:39:04]    success=True first_action=434 ms grounding=local
+[14:39:07] [concurrent] click: 'click the Cherry button'
+[14:39:09] heard: 'click the cherry button'
+[14:39:09]   -> CLICK 'cherry' (local)  (+448 ms)
+[14:39:10]    success=True first_action=450 ms grounding=local
+[14:39:12] [concurrent] color: 'click the blue button'
+[14:39:14] heard: 'click the blue button'
+[14:39:17]   -> CLICK (828, 469)  (+3289 ms)
+[14:39:17]    success=True first_action=3289 ms grounding=model
+[14:39:19] [concurrent] color: 'click the gray button'
+[14:39:21] heard: 'click the grey button'
+[14:39:25]   -> CLICK (769, 652)  (+4263 ms)
+[14:39:37]    success=False first_action=None ms grounding=model
+[14:39:40] [concurrent] color: 'click the blue button'
+[14:39:41] heard: 'click the blue button'
+[14:39:42]   -> CLICK (1167, 719)  (+1282 ms)
+[14:39:42]    success=False first_action=1283 ms grounding=model
+[14:39:45] [concurrent] color: 'click the blue button'
+[14:39:47] heard: 'click the blue button'
+[14:39:47]   -> CLICK (1495, 1013)  (+1206 ms)
+[14:39:48]    success=True first_action=1206 ms grounding=model
+
+model: gemini-3.1-flash-lite
+
+| pipeline | task | n | success | p50 ms | p90 ms | mean ms |
+|---|---|---|---|---|---|---|
+| concurrent | all | 8 | 6/8 | 450 | 1283 | 1079 |
+| concurrent | click | 4 | 4/4 | 450 | 450 | 444 |
+| concurrent | color | 4 | 2/4 | 1283 | 3289 | 1926 |
+saved D:\scogo-voice-agent\bench\results\voice_gemini-3.1-flash-lite_no-speculate_20261223_143950.json | db run 3

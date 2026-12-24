@@ -1,0 +1,39 @@
+[14:43:46] [concurrent] click: 'click the Falcon button'
+[14:43:46]   -> CLICK 'falcon' (local)  (+82 ms)
+[14:43:46]    success=True first_action=82 ms grounding=local
+[14:43:49] [concurrent] click: 'click the Orbit button'
+[14:43:49]   -> CLICK 'orbit' (local)  (+38 ms)
+[14:43:49]    success=True first_action=39 ms grounding=local
+[14:43:51] [concurrent] click: 'click the Willow button'
+[14:43:52]   -> CLICK 'willow' (local)  (+68 ms)
+[14:43:52]    success=True first_action=68 ms grounding=local
+[14:43:54] [concurrent] click: 'click the Cherry button'
+[14:43:54]   -> CLICK 'cherry' (local)  (+79 ms)
+[14:43:54]    success=True first_action=80 ms grounding=local
+[14:43:57] [concurrent] color: 'click the blue button'
+[14:43:59]   -> CLICK (827, 511)  (+1995 ms)
+[14:44:11]    success=False first_action=None ms grounding=model
+[14:44:13] [concurrent] color: 'click the gray button'
+[14:44:16]   -> CLICK (769, 652)  (+2610 ms)
+[14:44:16]    success=True first_action=2610 ms grounding=model
+[14:44:19] [concurrent] color: 'click the blue button'
+[14:44:21]   -> CLICK (1158, 714)  (+2237 ms)
+[14:44:21]    success=False first_action=2238 ms grounding=model
+[14:44:23] [concurrent] color: 'click the blue button'
+[14:44:24]   -> CLICK (1495, 1010)  (+926 ms)
+[14:44:24]    success=True first_action=926 ms grounding=model
+[14:44:27] [concurrent] color: 'click the blue button'
+[14:44:28]   -> CLICK (1745, 921)  (+1159 ms)
+[14:44:28]    success=True first_action=1160 ms grounding=model
+[14:44:31] [concurrent] color: 'click the brown button'
+[14:44:33]   -> CLICK (1427, 445)  (+2003 ms)
+[14:44:33]    success=True first_action=2003 ms grounding=model
+
+model: gemini-3.1-flash-lite
+
+| pipeline | task | n | success | p50 ms | p90 ms | mean ms |
+|---|---|---|---|---|---|---|
+| concurrent | all | 10 | 8/10 | 926 | 2238 | 1023 |
+| concurrent | click | 4 | 4/4 | 80 | 82 | 67 |
+| concurrent | color | 6 | 4/6 | 2003 | 2610 | 1787 |
+saved D:\scogo-voice-agent\bench\results\text_gemini-3.1-flash-lite_no-preencode_20261223_144435.json | db run 8

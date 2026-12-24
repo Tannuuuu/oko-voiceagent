@@ -1,0 +1,39 @@
+[14:40:42] [concurrent] click: 'click the Falcon button'
+[14:40:43]   -> CLICK 'falcon' (local)  (+73 ms)
+[14:40:43]    success=True first_action=74 ms grounding=local
+[14:40:45] [concurrent] click: 'click the Orbit button'
+[14:40:45]   -> CLICK 'orbit' (local)  (+39 ms)
+[14:40:45]    success=True first_action=40 ms grounding=local
+[14:40:48] [concurrent] click: 'click the Willow button'
+[14:40:48]   -> CLICK 'willow' (local)  (+31 ms)
+[14:40:48]    success=True first_action=31 ms grounding=local
+[14:40:50] [concurrent] click: 'click the Cherry button'
+[14:40:50]   -> CLICK 'cherry' (local)  (+83 ms)
+[14:40:50]    success=True first_action=84 ms grounding=local
+[14:40:53] [concurrent] color: 'click the blue button'
+[14:40:55]   -> CLICK (828, 469)  (+2420 ms)
+[14:41:08]    success=False first_action=None ms grounding=model
+[14:41:10] [concurrent] color: 'click the gray button'
+[14:41:16]   -> CLICK (769, 652)  (+6032 ms)
+[14:41:16]    success=True first_action=6032 ms grounding=model
+[14:41:19] [concurrent] color: 'click the blue button'
+[14:41:24]   -> CLICK (1168, 817)  (+5582 ms)
+[14:41:36]    success=False first_action=None ms grounding=model
+[14:41:39] [concurrent] color: 'click the blue button'
+[14:41:49]   -> CLICK (1493, 1010)  (+10526 ms)
+[14:41:49]    success=True first_action=10526 ms grounding=model
+[14:41:52] [concurrent] color: 'click the blue button'
+[14:41:53]   -> CLICK (1746, 921)  (+1146 ms)
+[14:41:53]    success=True first_action=1146 ms grounding=model
+[14:41:56] [concurrent] color: 'click the brown button'
+[14:42:02]   -> CLICK (1425, 446)  (+6559 ms)
+[14:42:02]    success=True first_action=6559 ms grounding=model
+
+model: gemini-3.1-flash-lite
+
+| pipeline | task | n | success | p50 ms | p90 ms | mean ms |
+|---|---|---|---|---|---|---|
+| concurrent | all | 10 | 8/10 | 1146 | 6559 | 3062 |
+| concurrent | click | 4 | 4/4 | 74 | 84 | 57 |
+| concurrent | color | 6 | 4/6 | 6559 | 10526 | 6066 |
+saved D:\scogo-voice-agent\bench\results\text_gemini-3.1-flash-lite_no-hedge_20261223_144204.json | db run 5

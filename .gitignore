@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+models/
+runs/
+bench/wavs/
+*.pyc
+.env
+data/
+demo_*.mp4
+bench/results/*.json
+
+dist/

@@ -1,0 +1,22 @@
+google-genai==3.12.0
+anthropic[aiohttp]==2.25.0
+mss==10.2.0
+pillow==13.0.0
+numpy==2.5.5
+pynput==1.8.2
+sounddevice==0.5.6
+webrtcvad-wheels==2.0.14.post1
+vosk==0.3.45
+fastapi==0.168.4
+uvicorn==0.58.0
+RapidFuzz==4.0.1
+# Windows built-in OCR (local text grounding)
+winrt-runtime==4.2.1
+winrt-Windows.Foundation==4!10.0.28000.3231
+winrt-Windows.Foundation.Collections==4!10.0.28000.3231
+winrt-Windows.Globalization==4!10.0.28000.3231
+winrt-Windows.Graphics.Imaging==4!10.0.28000.3231
+winrt-Windows.Media.Ocr==4!10.0.28000.3231
+winrt-Windows.Storage.Streams==4!10.0.28000.3231
+# optional: AGENT_STT=whisper, and scripts/micro_bench.py
+faster-whisper==1.2.1

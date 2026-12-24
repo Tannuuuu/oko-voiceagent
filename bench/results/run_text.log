@@ -1,0 +1,168 @@
+[14:53:16] [baseline] click: 'click the Falcon button'
+[14:53:18]   -> CLICK (1727, 230)  (+1944 ms)
+[14:53:18]    success=True first_action=1945 ms grounding=model
+[14:53:21] [baseline] click: 'click the Orbit button'
+[14:53:25]   -> CLICK (1164, 525)  (+4457 ms)
+[14:53:25]    success=True first_action=4458 ms grounding=model
+[14:53:28] [baseline] click: 'click the Willow button'
+[14:53:30]   -> CLICK (1483, 298)  (+2648 ms)
+[14:53:30]    success=True first_action=2649 ms grounding=model
+[14:53:33] [baseline] click: 'click the Cherry button'
+[14:53:35]   -> CLICK (1484, 553)  (+2698 ms)
+[14:53:35]    success=True first_action=2700 ms grounding=model
+[14:53:38] [baseline] click: 'click the Profile button'
+[14:53:40]   -> CLICK (1394, 315)  (+2088 ms)
+[14:53:40]    success=True first_action=2089 ms grounding=model
+[14:53:42] [baseline] click: 'click the Submit button'
+[14:53:45]   -> CLICK (1140, 744)  (+2356 ms)
+[14:53:45]    success=True first_action=2357 ms grounding=model
+[14:53:47] [baseline] click: 'click the Garnet button'
+[14:53:50]   -> CLICK (449, 709)  (+2921 ms)
+[14:53:50]    success=True first_action=2922 ms grounding=model
+[14:53:53] [baseline] click: 'click the Raven button'
+[14:53:55]   -> CLICK (1095, 905)  (+2180 ms)
+[14:53:55]    success=True first_action=2180 ms grounding=model
+[14:53:57] [baseline] click: 'click the Eagle button'
+[14:54:00]   -> CLICK (508, 711)  (+2496 ms)
+[14:54:00]    success=True first_action=2498 ms grounding=model
+[14:54:02] [baseline] click: 'click the Harbor button'
+[14:54:04]   -> CLICK (447, 525)  (+1959 ms)
+[14:54:04]    success=True first_action=1960 ms grounding=model
+[14:54:06] [baseline] color: 'click the blue button'
+[14:54:09]   -> CLICK (828, 469)  (+2241 ms)
+[14:54:09]    success=True first_action=2242 ms grounding=model
+[14:54:11] [baseline] color: 'click the gray button'
+[14:54:14]   -> CLICK (769, 652)  (+2791 ms)
+[14:54:14]    success=True first_action=2792 ms grounding=model
+[14:54:16] [baseline] color: 'click the blue button'
+[14:54:20]   -> CLICK (1158, 717)  (+3528 ms)
+[14:54:20]    success=False first_action=3528 ms grounding=model
+[14:54:22] [baseline] color: 'click the blue button'
+[14:54:24]   -> CLICK (1494, 1012)  (+1872 ms)
+[14:54:24]    success=True first_action=1873 ms grounding=model
+[14:54:27] [baseline] color: 'click the blue button'
+[14:54:54]    success=False first_action=None ms grounding=None
+[14:54:56] [baseline] color: 'click the brown button'
+[14:54:58]   -> CLICK (1427, 450)  (+2458 ms)
+[14:54:58]    success=True first_action=2459 ms grounding=model
+[14:55:01] [baseline] moving: 'click the yellow button'
+[14:55:03]   -> CLICK (500, 517)  (+1894 ms)
+[14:55:13]    success=False first_action=None ms grounding=model
+[14:55:15] [baseline] moving: 'click the teal button'
+[14:55:18]   -> CLICK (1148, 1002)  (+2233 ms)
+[14:55:27]    success=False first_action=None ms grounding=model
+[14:55:30] [baseline] moving: 'click the brown button'
+[14:55:57]    success=False first_action=None ms grounding=None
+[14:55:59] [baseline] moving: 'click the brown button'
+[14:56:02]   -> CLICK (425, 439)  (+2871 ms)
+[14:56:05]   -> CLICK (451, 1002)  (+5841 ms)
+[14:56:05]    success=True first_action=5841 ms grounding=model
+[14:56:08] [baseline] key: 'press enter'
+[14:56:10]   -> KEY enter  (+2171 ms)
+[14:56:10]    success=True first_action=2172 ms grounding=model
+[14:56:12] [baseline] text: 'type good morning'
+[14:56:14]   -> CLICK (1039, 64)  (+2211 ms)
+[14:56:14]   -> TYPE good morning  (+2227 ms)
+[14:56:15]    success=True first_action=2217 ms grounding=model
+[14:56:18] [baseline] key: 'press enter'
+[14:56:20]   -> KEY enter  (+2332 ms)
+[14:56:20]    success=True first_action=2332 ms grounding=model
+[14:56:23] [baseline] text: 'type good morning'
+[14:56:25]   -> CLICK (1040, 68)  (+1963 ms)
+[14:56:25]   -> TYPE good morning  (+1978 ms)
+[14:56:26]    success=True first_action=1969 ms grounding=model
+[14:56:28]   -> CLICK (848, 546)  (+57673 ms)
+[14:56:30] [concurrent] click: 'click the Falcon button'
+[14:56:30]   -> CLICK 'falcon' (local)  (+102 ms)
+[14:56:30]    success=True first_action=103 ms grounding=local
+[14:56:33] [concurrent] click: 'click the Orbit button'
+[14:56:33]   -> CLICK 'orbit' (local)  (+85 ms)
+[14:56:33]    success=True first_action=85 ms grounding=local
+[14:56:35] [concurrent] click: 'click the Willow button'
+[14:56:36]   -> CLICK 'willow' (local)  (+85 ms)
+[14:56:36]    success=True first_action=86 ms grounding=local
+[14:56:38] [concurrent] click: 'click the Cherry button'
+[14:56:38]   -> CLICK 'cherry' (local)  (+137 ms)
+[14:56:38]    success=True first_action=138 ms grounding=local
+[14:56:41] [concurrent] click: 'click the Profile button'
+[14:56:41]   -> CLICK 'profile' (local)  (+72 ms)
+[14:56:41]    success=True first_action=73 ms grounding=local
+[14:56:44] [concurrent] click: 'click the Submit button'
+[14:56:44]   -> CLICK 'submit' (local)  (+74 ms)
+[14:56:44]    success=True first_action=75 ms grounding=local
+[14:56:46] [concurrent] click: 'click the Garnet button'
+[14:56:46]   -> CLICK 'garnet' (local)  (+167 ms)
+[14:56:46]    success=True first_action=168 ms grounding=local
+[14:56:49] [concurrent] click: 'click the Raven button'
+[14:56:49]   -> CLICK 'raven' (local)  (+95 ms)
+[14:56:49]    success=True first_action=96 ms grounding=local
+[14:56:52] [concurrent] click: 'click the Eagle button'
+[14:56:52]   -> CLICK 'eagle' (local)  (+53 ms)
+[14:56:52]    success=True first_action=55 ms grounding=local
+[14:56:54] [concurrent] click: 'click the Harbor button'
+[14:56:54]   -> CLICK 'harbor' (local)  (+50 ms)
+[14:56:54]    success=True first_action=51 ms grounding=local
+[14:56:57] [concurrent] color: 'click the blue button'
+[14:56:59]   -> CLICK (828, 470)  (+1585 ms)
+[14:56:59]    success=True first_action=1586 ms grounding=model
+[14:57:01] [concurrent] color: 'click the gray button'
+[14:57:02]   -> CLICK (770, 652)  (+1045 ms)
+[14:57:03]    success=True first_action=1046 ms grounding=model
+[14:57:05] [concurrent] color: 'click the blue button'
+[14:57:06]   -> CLICK (1166, 939)  (+1144 ms)
+[14:57:06]    success=True first_action=1145 ms grounding=model
+[14:57:09] [concurrent] color: 'click the blue button'
+[14:57:10]   -> CLICK (1495, 1009)  (+1128 ms)
+[14:57:10]    success=True first_action=1129 ms grounding=model
+[14:57:13] [concurrent] color: 'click the blue button'
+[14:57:16]   -> CLICK (1746, 921)  (+2942 ms)
+[14:57:16]    success=True first_action=2943 ms grounding=model
+[14:57:19] [concurrent] color: 'click the brown button'
+[14:57:21]   -> CLICK (1427, 445)  (+2118 ms)
+[14:57:21]    success=True first_action=2119 ms grounding=model
+[14:57:23] [concurrent] moving: 'click the yellow button'
+[14:57:25] stale: screen changed under CLICK 444 207 517 289 (drift 77), re-planning on a fresh frame
+[14:57:26]   -> CLICK (476, 519)  (+2913 ms)
+[14:57:38]    success=False first_action=None ms grounding=model
+[14:57:41] [concurrent] moving: 'click the teal button'
+[14:57:44] stale: screen changed under CLICK 891 545 965 650 (drift 113), re-planning on a fresh frame
+[14:57:45]   -> CLICK (494, 939)  (+4104 ms)
+[14:57:45]    success=True first_action=4105 ms grounding=model
+[14:57:48] [concurrent] moving: 'click the brown button'
+[14:57:49] stale: screen changed under CLICK 467 390 542 495 (drift 116), re-planning on a fresh frame
+[14:57:50]   -> CLICK (547, 245)  (+2877 ms)
+[14:57:50]    success=True first_action=2878 ms grounding=model
+[14:57:53] [concurrent] moving: 'click the brown button'
+[14:57:55] stale: screen changed under CLICK 366 181 441 285 (drift 116), re-planning on a fresh frame
+[14:57:56]   -> CLICK (453, 1003)  (+3113 ms)
+[14:57:56]    success=True first_action=3114 ms grounding=model
+[14:57:59] [concurrent] key: 'press enter'
+[14:57:59]   -> KEY enter  (+2 ms)
+[14:57:59]    success=True first_action=3 ms grounding=keys
+[14:58:01] [concurrent] text: 'type good morning'
+[14:58:01]   -> TYPE good morning  (+16 ms)
+[14:58:02]    success=True first_action=5 ms grounding=keys
+[14:58:05] [concurrent] key: 'press enter'
+[14:58:05]   -> KEY enter  (+1 ms)
+[14:58:05]    success=True first_action=2 ms grounding=keys
+[14:58:08] [concurrent] text: 'type good morning'
+[14:58:08]   -> TYPE good morning  (+13 ms)
+[14:58:09]    success=True first_action=19 ms grounding=keys
+
+model: gemini-3.1-flash-lite
+
+| pipeline | task | n | success | p50 ms | p90 ms | mean ms |
+|---|---|---|---|---|---|---|
+| baseline | all | 24 | 19/24 | 2357 | 3528 | 2659 |
+| baseline | click | 10 | 10/10 | 2357 | 2922 | 2576 |
+| baseline | color | 6 | 4/6 | 2459 | 3528 | 2579 |
+| baseline | key | 2 | 2/2 | 2172 | 2332 | 2252 |
+| baseline | moving | 4 | 1/4 | 5841 | 5841 | 5841 |
+| baseline | text | 2 | 2/2 | 1969 | 2217 | 2093 |
+| concurrent | all | 24 | 23/24 | 103 | 2943 | 914 |
+| concurrent | click | 10 | 10/10 | 85 | 138 | 93 |
+| concurrent | color | 6 | 6/6 | 1145 | 2119 | 1661 |
+| concurrent | key | 2 | 2/2 | 2 | 3 | 2 |
+| concurrent | moving | 4 | 3/4 | 3114 | 4105 | 3366 |
+| concurrent | text | 2 | 2/2 | 5 | 19 | 12 |
+saved D:\scogo-voice-agent\bench\results\text_gemini-3.1-flash-lite_20261223_145811.json | db run 10

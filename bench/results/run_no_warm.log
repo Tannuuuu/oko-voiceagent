@@ -1,0 +1,39 @@
+[14:42:46] [concurrent] click: 'click the Falcon button'
+[14:42:46]   -> CLICK 'falcon' (local)  (+94 ms)
+[14:42:46]    success=True first_action=95 ms grounding=local
+[14:42:49] [concurrent] click: 'click the Orbit button'
+[14:42:49]   -> CLICK 'orbit' (local)  (+36 ms)
+[14:42:49]    success=True first_action=36 ms grounding=local
+[14:42:52] [concurrent] click: 'click the Willow button'
+[14:42:52]   -> CLICK 'willow' (local)  (+27 ms)
+[14:42:52]    success=True first_action=28 ms grounding=local
+[14:42:54] [concurrent] click: 'click the Cherry button'
+[14:42:54]   -> CLICK 'cherry' (local)  (+51 ms)
+[14:42:54]    success=True first_action=52 ms grounding=local
+[14:42:57] [concurrent] color: 'click the blue button'
+[14:42:59]   -> CLICK (828, 469)  (+2378 ms)
+[14:42:59]    success=True first_action=2378 ms grounding=model
+[14:43:02] [concurrent] color: 'click the gray button'
+[14:43:04]   -> CLICK (768, 652)  (+1982 ms)
+[14:43:04]    success=True first_action=1982 ms grounding=model
+[14:43:06] [concurrent] color: 'click the blue button'
+[14:43:08]   -> CLICK (1166, 820)  (+1800 ms)
+[14:43:24]    success=False first_action=None ms grounding=model
+[14:43:27] [concurrent] color: 'click the blue button'
+[14:43:29]   -> CLICK (1494, 1013)  (+2139 ms)
+[14:43:29]    success=True first_action=2140 ms grounding=model
+[14:43:31] [concurrent] color: 'click the blue button'
+[14:43:35]   -> CLICK (1746, 921)  (+3409 ms)
+[14:43:35]    success=True first_action=3409 ms grounding=model
+[14:43:37] [concurrent] color: 'click the brown button'
+[14:43:39]   -> CLICK (1426, 447)  (+2016 ms)
+[14:43:39]    success=True first_action=2017 ms grounding=model
+
+model: gemini-3.1-flash-lite
+
+| pipeline | task | n | success | p50 ms | p90 ms | mean ms |
+|---|---|---|---|---|---|---|
+| concurrent | all | 10 | 9/10 | 1982 | 2378 | 1349 |
+| concurrent | click | 4 | 4/4 | 52 | 95 | 53 |
+| concurrent | color | 6 | 5/6 | 2140 | 3409 | 2385 |
+saved D:\scogo-voice-agent\bench\results\text_gemini-3.1-flash-lite_no-warm_20261223_144341.json | db run 7
