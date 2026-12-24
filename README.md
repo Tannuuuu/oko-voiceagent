@@ -1,8 +1,10 @@
-# Oko
+<h1 align="center">Oko</h1>
 
-_Say it, it's done._
+<p align="center"><em>Say it, it's done.</em></p>
 
-**A voice-driven computer-use agent that listens, watches the screen and acts at the same time.**
+<p align="center"><strong>A voice-driven computer-use agent that listens, watches the screen and acts at the same time.</strong></p>
+
+<p align="center"><img src="docs/dashboard.png" alt="The Oko dashboard after a voice command" width="100%"></p>
 
 [Live demo]({{SITE_URL}}) · [Download for Windows]({{RELEASE_URL}}) · [Demo video]({{VIDEO_URL}})
 
@@ -19,8 +21,6 @@ answer by itself never waits for a model.
 | Tasks completed | 17/24 | **21/24** |
 
 <sub>Laptop CPU, free-tier model, 24 tasks per pipeline judged by a separate test board. Method and every number: [BENCHMARKS.md](BENCHMARKS.md).</sub>
-
-![Dashboard](docs/dashboard.png)
 
 ## What makes it fast
 
