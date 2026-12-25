@@ -6,7 +6,7 @@
 
 <p align="center"><img src="docs/dashboard.png" alt="The Oko dashboard after a voice command" width="100%"></p>
 
-[Live demo]({{SITE_URL}}) · [Download for Windows]({{RELEASE_URL}}) · [Demo video]({{VIDEO_URL}})
+[Download for Windows](https://github.com/Tannuuuu/oko-voiceagent/archive/refs/heads/main.zip) · [Architecture](ARCHITECTURE.md) · [Benchmarks](BENCHMARKS.md)
 
 Say "click the Submit button" and it clicks. Perception, speech recognition, inference and
 execution run as concurrent loops instead of one after another, and anything the laptop can
@@ -39,12 +39,16 @@ Details: [ARCHITECTURE.md](ARCHITECTURE.md) · Numbers: [BENCHMARKS.md](BENCHMAR
 
 ## Try it
 
-**In your browser, nothing to install:** [live demo]({{SITE_URL}}). It is the real dashboard replaying a recorded
-session, with the real timings.
+**Replay a recorded session (any OS, needs only Python):** the real dashboard replaying a real session,
+with the real timings. From the repo folder, run this and open `http://localhost:8000/?replay`:
+
+```
+python -m http.server 8000 --directory site
+```
 
 **On your Windows PC (10/11, Python 3.11+):**
 
-1. Download [Oko for Windows]({{RELEASE_URL}}) and unzip it, or `git clone` this repo.
+1. Download [Oko for Windows](https://github.com/Tannuuuu/oko-voiceagent/archive/refs/heads/main.zip) and unzip it, or `git clone` this repo.
 2. Double-click **`Start Oko.bat`**. The first run installs everything (a few minutes) and asks once
    for a free [Gemini API key](https://aistudio.google.com/apikey).
 3. The dashboard opens at `http://127.0.0.1:8765`. Keep the black window open: closing it stops Oko.
